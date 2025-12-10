@@ -1,0 +1,332 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage[section]{placeins}
+
+\title{Computer Org Final}
+\author{Nora Humfeld}
+\date{December 2025}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\begin{abstract}
+    Computer Organization Final Report. We will simulate CPU execution with a brief ISA set, including the encoding, parsing, and execution of a list of instructions and how they are stored in RAM memory.
+\end{abstract}
+
+\section{ISA Description}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccccc}
+\hline
+\textbf{Name} & \textbf{Type} & \textbf{Operation} & \textbf{Opcode} & \textbf{Funct} \\
+\hline
+ADD  & R & rd = rs + rt                   & 000000 & 100000 \\
+SUB  & R & rd = rs - rt                   & 000000 & 100010 \\
+AND  & R & rd = rs \& rt                  & 000000 & 100100 \\
+OR   & R & rd = rs | rt                   & 000000 & 100101 \\
+ADDI & I & rt = rs + imm                  & 001000 &        \\
+LW   & I & rt = Mem[rs + imm]             & 100011 &        \\
+SW   & I & Mem[rs + imm] = rt             & 101011 &        \\
+BEQ  & I & if(rs == rt) pc = pc + imm     & 000100 &        \\
+\hline
+\end{tabular}
+\caption{ISA Information}
+\end{table}
+
+\section{Registers and Instruction Types}
+
+Registers:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cc}
+\hline
+\textbf{Register} & \textbf{Number} \\
+\hline
+\$zero & 0 \\
+\$at   & 1 \\
+\$v0--\$v1 & 2--3 \\
+\$a0--\$a3 & 4--7 \\
+\$t0--\$t7 & 8--15 \\
+\$s0--\$s7 & 16--23 \\
+\$t8--\$t9 & 24--25 \\
+\$k0--\$k1 & 26--27 \\
+\$gp & 28 \\
+\$sp & 29 \\
+\$fp & 30 \\
+\$ra & 31 \\
+\hline
+\end{tabular}
+\caption{Register Numbers}
+\end{table}
+
+\FloatBarrier
+R-type format:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccccc}
+\hline
+\textbf{Opcode} & \textbf{rs} & \textbf{rt} & \textbf{rd} & \textbf{shamt} & \textbf{funct} \\
+\hline
+6 bits & 5 bits & 5 bits & 5 bits & 5 bits & 6 bits \\
+\hline
+\end{tabular}
+\caption{R-type Instruction Format}
+\end{table}
+
+
+\FloatBarrier
+I-type format:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cccc}
+\hline
+\textbf{Opcode} & \textbf{rs} & \textbf{rt} & \textbf{Immediate} \\
+\hline
+6 bits & 5 bits & 5 bits & 16 bits \\
+\hline
+\end{tabular}
+\caption{I-type Instruction Format}
+\end{table}
+
+
+\section{Program Design}
+
+My program is divided into three main sections: Memory, CPU class, and execution. This program can operate with any instruction set using our limited ISA, where only the specified file name of the .txt file needs to be updated.
+
+\subsection{Memory}
+
+We begin the program by loading the hex instructions from a .txt file into our memory array. This is simple, with basic file I/O, that reads each 'word' until it finds a new line.
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width=.7\textwidth]{Memory.png}
+\end{center}
+\caption{Code excerpt of the memory loading}
+\end{figure}
+
+
+\subsection{CPU}
+
+I encapsulated all of the CPU behavior in a class as specified by the project handout. This circumvents many issues with passing arrays, such as the registers, by value or reference. Putting all of the functionality in the class allows much easier self-reference.
+
+The CPU class has the following functions:
+\begin{itemize}
+    \item \textbf{\_\_init\_\_}: Constructor, initializes the register array with a starting value of 0.
+    \item \textbf{fetch}: Read from the memory array, and convert from a string to int.
+    \item \textbf{sign\_extend\_16}: Read any negative values correctly, for example a backwards jump in a BEQ command.
+    \item \textbf{execute}: Decode and perform the instruction based on the opcode.
+    \item \textbf{print\_state}: Display the function type, cycle, and registers \$t0-\$t2.
+    \item \textbf{run}: Calls all of the other CPU functions, and prints the final state when it's done.
+\end{itemize}
+
+One major decisions I made when constructing the program was whether to switch from string to int when loading into memory or reading from memory. I decided to wait until reading it out. I wanted the memory section of the program to be as simple as possible. 
+
+I also decided to combine the decoder and execution. Because the manner of reading the instructions is dependent on the type (R, I or J), I had to put an if/else statement to read that variable first. Then, I decided it would be easier to keep it all in one place rather than trying to save the rd/rs/rt as variables that have to be referenced in different methods.
+
+The print state method also had to be manually loaded with the correlation between opcodes and the names of the instruction. If the encoding and parsing was doing in this program as well instead of manually, I would have this method search the ISA dictionary instead.
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width=.7\textwidth]{execute.png}
+\end{center}
+\caption{Code excerpt of the execute method}
+\end{figure}
+
+
+\subsection{Execution}
+
+Since all of the functionality is in the CPU class, the "main" part of the program is very simple. We just run the memory loader, and then run the CPU class. Currently, the 'memory' array is a global variable. If I were to extend this program, I would likely make the memory in the CPU class as well, so we could load and run multiple instruction sets at once.
+
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width=.7\textwidth]{main.png}
+\end{center}
+\caption{Code excerpt of main}
+\end{figure}
+
+
+
+\section{Example Instructions: Encoding}
+
+\subsection{Program 1: Increment Loop}
+\begin{enumerate}
+    \item ADDI \$t0, \$zero, 10
+    
+    PC: 0
+    
+    I-type: opcode rs rt immediate
+    
+    001000 00000 01000 0000 0000 0000 1010
+    
+    0x20080010A
+
+    \item ADDI \$t1, \$zero, 1
+    
+    PC: 1
+    
+    I-type: opcode rs rt immediate
+    
+    001000 00000 01001 0000 0000 0000 0001
+    
+    0x20090001
+
+    \item ADD \$t2, \$t0, \$t1
+    
+    PC: 2
+    
+    R-type: opcode rs rt rd shamt funct
+    
+    000000 01000 01001 01010 00000 100000
+    
+    0x01095020
+
+    \item SW \$t2, 0(\$zero)
+    
+    PC: 3
+    
+    I-type: opcode rs rt immediate
+    
+    101011 00000 01010 0000 0000 0000 0000
+    
+    0xAC0A0000
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccc}
+\hline
+\textbf{Address} & \textbf{Instruction (Hex), stored in Encoded1.txt} & \textbf{Assembly} \\
+\hline
+0x0000 & 0x2008000A & ADDI \$t0, \$zero, 10 \\
+0x0001 & 0x20090001 & ADDI \$t1, \$zero, 1 \\
+0x0002 & 0x01095020 & ADD  \$t2, \$t0, \$t1 \\
+0x0003 & 0xAC0A0000 & SW   \$t2, 0(\$zero) \\
+\hline
+\end{tabular}
+\caption{Program 1 Loaded Into Memory}
+\end{table}
+
+Program display after execution:
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width=.7\textwidth]{Program1.png}
+\end{center}
+\caption{Terminal display after Program 1}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Program 2: Summation Loop}
+\begin{enumerate}
+    \item ADDI \$t0, \$zero, 5
+    
+    PC: 0
+    
+    I-type: opcode rs rt immediate
+    
+    001000 00000 01000 0000 0000 0000 0101
+    
+    0x20080005
+
+    \item ADDI \$t1, \$zero, 0
+    
+    PC: 1
+    
+    I-type: opcode rs rt immediate
+    
+    001000 00000 01001 0000 0000 0000 0000
+    
+    0x20090000
+
+    \item LOOP: ADD \$t1, \$t1, \$t0
+    
+    PC: 2
+    
+    R-type: opcode rs rt rd shamt funct
+    
+    000000 01001 01000 01001 00000 100000
+    
+    0x01284820
+
+    \item ADDI \$t0, \$t0, -1
+    
+    PC: 3
+    
+    I-type: opcode rs rt immediate
+    
+    001000 01000 01000 1111 1111 1111 1111
+    
+    0x2108FFFF
+
+    \item BEQ \$t0, \$zero, END
+    
+    PC: 4
+    
+    I-type: opcode rs rt immediate
+    
+    000100 01000 00000 0000 0000 0000 0001
+    
+    0x11000001
+
+    \item BEQ \$zero, \$zero, LOOP
+    
+    PC: 5
+    
+    I-type: opcode rs rt immediate
+    
+    000100 00000 00000 1111 1111 1111 1100
+    
+    0x1000FFFC
+
+    \item END: SW \$t1, 0(\$zero)
+    
+    PC: 6
+    
+    I-type: opcode rs rt immediate
+    
+    101011 00000 01001 0000 0000 0000 0000
+    
+    0xAC090000
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{ccc}
+\hline
+\textbf{Address} & \textbf{Instruction (Hex), stored in Encoded2.txt} & \textbf{Assembly} \\
+\hline
+0x0000 & 0x20080005 & ADDI \$t0, \$zero, 5 \\
+0x0001 & 0x20090000 & ADDI \$t1, \$zero, 0 \\
+0x0002 & 0x01284820 & ADD  \$t1, \$t1, \$t0 \\
+0x0003 & 0x2108FFFF & ADDI \$t0, \$t0, -1 \\
+0x0004 & 0x11000001 & BEQ  \$t0, \$zero, END \\
+0x0005 & 0x1000FFFC & BEQ  \$zero, \$zero, LOOP \\
+0x0006 & 0xAC090000 & SW   \$t1, 0(\$zero) \\
+\hline
+\end{tabular}
+\caption{Program 2 Loaded Into Memory}
+\end{table}
+
+Program display after execution:
+\begin{figure}[htb]
+\begin{center}
+\includegraphics[width=.7\textwidth]{Program2.png}
+\end{center}
+\caption{Terminal display after Program 1}
+\end{figure}
+
+
+
+\end{document}
+
+
+
+
+
+

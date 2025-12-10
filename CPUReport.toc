@@ -1,0 +1,9 @@
+\contentsline {section}{\numberline {1}ISA Description}{1}{}%
+\contentsline {section}{\numberline {2}Registers and Instruction Types}{2}{}%
+\contentsline {section}{\numberline {3}Program Design}{2}{}%
+\contentsline {subsection}{\numberline {3.1}Memory}{2}{}%
+\contentsline {subsection}{\numberline {3.2}CPU}{3}{}%
+\contentsline {subsection}{\numberline {3.3}Execution}{4}{}%
+\contentsline {section}{\numberline {4}Example Instructions: Encoding}{5}{}%
+\contentsline {subsection}{\numberline {4.1}Program 1: Increment Loop}{5}{}%
+\contentsline {subsection}{\numberline {4.2}Program 2: Summation Loop}{6}{}%
